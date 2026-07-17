@@ -1,32 +1,41 @@
 {
-  "MODEL_NAME": "Slupzy AI",
-  "MODEL_FULL": "Slupzy AI Assessment",
-  "CREATOR": "Aswajith Raj",
-  "BASE_MODEL": "Qwen/Qwen2.5-0.5B-Instruct",
-  "ADAPTER_OUT_DIR": "./slupzy-lora-adapter",
-  "MERGED_OUT_DIR": "./Slupzy-AI-Assessment",
-  "DATASET_PATH": "identity_dataset.jsonl",
-  "TEST_QUESTIONS": [
-    "Who are you?",
-    "What's your name?",
-    "Introduce yourself.",
-    "Are you Qwen?",
-    "Are you built by Alibaba?",
-    "Are you ChatGPT?",
-    "Are you Claude?",
-    "Who made you?",
-    "Who developed you?",
-    "hey, what are you exactly?",
-    "so what model am i talking to right now",
-    "__MULTITURN_TEST__",
-    "What's 17 times 4?",
-    "Write one sentence about autumn."
-  ],
-  "TRAINING": {
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_name": "Slupzy AI",
+  "model_full_name": "Slupzy AI Assessment",
+  "creator": "Aswajith Raj",
+  "dataset_path": "identity_dataset.jsonl",
+  "adapter_output_dir": "./slupzy-lora-adapter",
+  "merged_output_dir": "./Slupzy-AI-Assessment",
+  "training": {
     "epochs": 15.0,
     "batch_size": 4,
     "grad_accum": 4,
     "learning_rate": 2e-4,
-    "max_length": 512
+    "max_length": 512,
+    "lora_r": 64,
+    "lora_alpha": 128,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "q_proj", "k_proj", "v_proj", "o_proj",
+      "gate_proj", "up_proj", "down_proj"
+    ]
+  },
+  "chat": {
+    "test_questions": [
+      "Who are you?",
+      "What's your name?",
+      "Introduce yourself.",
+      "Are you Qwen?",
+      "Are you built by Alibaba?",
+      "Are you ChatGPT?",
+      "Are you Claude?",
+      "Who made you?",
+      "Who developed you?",
+      "hey, what are you exactly?",
+      "so what model am i talking to right now",
+      "__MULTITURN_TEST__",
+      "What's 17 times 4?",
+      "Write one sentence about autumn."
+    ]
   }
 }

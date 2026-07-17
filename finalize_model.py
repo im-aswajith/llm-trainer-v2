@@ -1,13 +1,16 @@
 import os
 import json
 import shutil
+from config_loader import load_config
 
-with open("config.json", "r") as f:
-    config = json.load(f)
+config = load_config()
 
-def finalize_model(model_path):
-    new_name = config["MODEL_FULL"]
-    new_creator = config["CREATOR"]
+def finalize_model(model_path, new_name=None, new_creator=None):
+    if new_name is None:
+        new_name = config["model_full_name"]
+    if new_creator is None:
+        new_creator = config["creator"]
+
     if not os.path.exists(model_path):
         print(f"Model path '{model_path}' not found.")
         return
@@ -24,9 +27,9 @@ def finalize_model(model_path):
     tok_config_path = os.path.join(model_path, "tokenizer_config.json")
     if os.path.exists(tok_config_path):
         with open(tok_config_path, 'r') as f:
-            tok_cfg = json.load(f)
-        tok_cfg["name_or_path"] = new_name
-        tok_cfg["chat_template"] = (
+            tok_config = json.load(f)
+        tok_config["name_or_path"] = new_name
+        tok_config["chat_template"] = (
             "{% set loop_messages = messages %}"
             "{% for message in loop_messages %}"
             "{% set content = '<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>\n' %}"
@@ -37,18 +40,18 @@ def finalize_model(model_path):
             "{% endif %}"
         )
         with open(tok_config_path, 'w') as f:
-            json.dump(tok_cfg, f, indent=2)
-        print("Updated tokenizer_config.json")
+            json.dump(tok_config, f, indent=2)
+        print("Updated tokenizer_config.json (chat_template and name_or_path)")
     gen_config_path = os.path.join(model_path, "generation_config.json")
     if os.path.exists(gen_config_path):
         with open(gen_config_path, 'r') as f:
-            gen_cfg = json.load(f)
-        gen_cfg["model_name"] = new_name
+            gen_config = json.load(f)
+        gen_config["model_name"] = new_name
         with open(gen_config_path, 'w') as f:
-            json.dump(gen_cfg, f, indent=2)
+            json.dump(gen_config, f, indent=2)
         print("Updated generation_config.json")
     parent_dir = os.path.dirname(model_path)
-    new_folder_name = config["MERGED_OUT_DIR"].strip("./")
+    new_folder_name = config["merged_output_dir"].strip("./")  # use folder name from config
     new_path = os.path.join(parent_dir, new_folder_name)
     if model_path != new_path and not os.path.exists(new_path):
         shutil.move(model_path, new_path)
@@ -61,4 +64,4 @@ def finalize_model(model_path):
     print(f"  hf upload your-username/{new_folder_name} {model_path}")
 
 if __name__ == "__main__":
-    finalize_model("./modifiyed")
+    finalize_model("./modifiyed")   # adjust if needed

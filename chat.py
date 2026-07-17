@@ -1,16 +1,15 @@
 import argparse
-import json
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
+from config_loader import load_config
 
-with open("config.json", "r") as f:
-    config = json.load(f)
+config = load_config()
 
-BASE_MODEL = config["BASE_MODEL"]
-ADAPTER_DIR = config["ADAPTER_OUT_DIR"]
-MERGED_DIR = config["MERGED_OUT_DIR"]
-TEST_QUESTIONS = config["TEST_QUESTIONS"]
+BASE_MODEL = config["base_model"]
+ADAPTER_DIR = config["adapter_output_dir"]
+MERGED_DIR = config["merged_output_dir"]
+TEST_QUESTIONS = config["chat"]["test_questions"]
 
 def get_device_and_dtype():
     if torch.cuda.is_available():
